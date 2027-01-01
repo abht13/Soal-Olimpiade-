@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olimpiade Aswaja An-Nahdliyah SMP/MTs (50 Soal)</title>
+<style>
+  :root { --primary: #065f46; --primary-light: #10b981; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #cbd5e1; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+  .header { background: var(--primary); color: white; padding: 14px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  .header h1 { font-size: 16px; margin: 0; }
+  .timer { background: #dc2626; color: white; padding: 6px 14px; border-radius: 6px; font-weight: bold; font-size: 16px; display: none; }
+  .container { max-width: 820px; margin: 24px auto; padding: 0 16px; }
+  .card { background: var(--card); border-radius: 10px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+  input[type="text"] { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 15px; }
+  .rules { background: #ecfdf5; border-left: 4px solid var(--primary-light); padding: 12px 16px; border-radius: 6px; font-size: 14px; margin-bottom: 20px; }
+  .rules ul { margin: 6px 0 0 18px; padding: 0; }
+  .btn { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; display: inline-block; text-align: center; text-decoration: none; }
+  .btn:hover { background: #064e3b; }
+  .btn-wa { background: #16a34a; font-size: 16px; padding: 14px; margin-top: 12px; }
+  .btn-wa:hover { background: #15803d; }
+  .btn-copy { background: #475569; font-size: 14px; padding: 12px; margin-top: 10px; }
+  .q-card { border-bottom: 1px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 20px; }
+  .q-card:last-child { border-bottom: none; }
+  .q-num { font-weight: bold; color: var(--primary); margin-bottom: 6px; font-size: 14px; }
+  .q-text { white-space: pre-line; line-height: 1.65; margin-bottom: 14px; font-size: 15px; }
+  .option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; cursor: pointer; font-size: 14.5px; }
+  .option:hover { background: #f8fafc; border-color: var(--primary-light); }
+  .option input { margin-top: 3px; cursor: pointer; }
+  .clear-btn { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 5px 12px; border-radius: 5px; font-size: 12.5px; cursor: pointer; margin-top: 4px; }
+  .status-bar { background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; position: sticky; top: 54px; z-index: 90; }
+  #quiz-section, #finish-section { display: none; }
+  .finish-box { text-align: center; padding: 20px 10px; }
+  .code-preview { background: #f1f5f9; border: 1px dashed #94a3b8; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 11px; word-break: break-all; margin-top: 14px; color: #334155; max-height: 80px; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>OLIMPIADE ASWAJA AN-NAHDLIYAH SMP/MTs</h1>
+  <div class="timer" id="timer">90:00</div>
+</div>
+
+<div class="container">
+  <div class="card" id="login-section">
+    <h2 style="margin-top:0;">Identitas Peserta</h2>
+    <div class="rules">
+      <strong>Ketentuan Pengerjaan:</strong>
+      <ul>
+        <li>Jumlah soal: <strong>50 Pilihan Ganda</strong> | Waktu: <strong>90 menit</strong>.</li>
+        <li>Sistem Penilaian: Benar <strong>+4</strong>, Salah <strong>-1</strong>, Tidak Dijawab <strong>0</strong>.</li>
+        <li>Gunakan tombol <em>"Kosongkan Jawaban"</em> jika ragu agar tidak terkena pengurangan poin.</li>
+      </ul>
+    </div>
+    <div class="form-group">
+      <label for="nama">Nama Lengkap Peserta *</label>
+      <input type="text" id="nama" placeholder="Masukkan nama lengkap..." required>
+    </div>
+    <div class="form-group">
+      <label for="sekolah">Kelas / Asal Sekolah *</label>
+      <input type="text" id="sekolah" placeholder="Contoh: 8A - MTs Negeri 1" required>
+    </div>
+    <button class="btn" onclick="startQuiz()">Mulai Mengerjakan</button>
+  </div>
+
+  <div id="quiz-section">
+    <div class="status-bar">
+      <span id="peserta-info"></span>
+      <span id="answered-count">Terjawab: 0 / 50</span>
+    </div>
+    <div class="card" id="questions-container"></div>
+    <div class="card">
+      <button class="btn" onclick="confirmSubmit()">Selesai Ujian</button>
+    </div>
+  </div>
+
+  <div class="card" id="finish-section">
+    <div class="finish-box">
+      <h2 id="finish-title" style="color:#16a34a;">Ujian Selesai!</h2>
+      <p style="color:#475569; line-height:1.6;">
+        Silakan klik tombol hijau di bawah ini untuk mengirimkan kode laporan jawaban Anda ke WhatsApp Bapak/Ibu Guru.
+      </p>
+      <button type="button" onclick="kirimWA()" class="btn btn-wa">📲 Kirim Laporan ke WhatsApp Guru</button>
+      <button type="button" onclick="salinKode()" class="btn btn-copy" id="btn-copy">📋 Salin Kode Laporan (Cadangan)</button>
+      <div class="code-preview" id="code-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAPEL = "Aswaja An-Nahdliyah (50 Soal)";
+const WA_GURU = "6285859387604";
+const questions = [{"q": "Imam Muhammad bin Idris Asy-Syafi'i dikenal memiliki dua fase fatwa hukum yang disebut 'Qaul Qadim' (pendapat lama saat di Baghdad) dan 'Qaul Jadid' (pendapat baru saat di Mesir). Fenomena perubahan fatwa Imam Syafi'i ini mengajarkan prinsip penting dalam fikih Aswaja, yaitu ....", "opts": ["A. Hukum fikih bersifat dinamis dan dapat berubah mengikuti perubahan ruang, waktu, situasi, dan kemaslahatan masyarakat selama tidak bertentangan dengan nash yang qath'i", "B. Setiap muslim bebas mengubah hukum shalat dan puasa sesuai keinginannya sendiri", "C. Imam Syafi'i tidak konsisten dalam beragama sehingga pendapatnya tidak dapat dijadikan pegangan", "D. Seluruh fatwa lama di Baghdad otomatis menjadi haram untuk dipelajari oleh para ulama"], "ans": "A"}, {"q": "Tradisi ziarah kubur ke makam para wali dan ulama merupakan amaliyah yang dijaga oleh warga NU. Secara teologis, pemahaman warga NU tentang tawassul dan tabarruk saat berziarah kubur adalah ....", "opts": ["A. Meyakini bahwa batu nisan dan tanah makam memiliki kekuatan gaib yang berdiri sendiri", "B. Meminta secara langsung kepada ruh para wali agar mengabulkan hajat tanpa campur tangan Allah SWT", "C. Menggantikan kewajiban ibadah haji ke Makkah dengan berziarah ke makam Wali Songo", "D. Memohon pertolongan tetap ditujukan semata-mata kepada Allah SWT dengan menjadikan kedudukan mulia para kekasih Allah sebagai wasilah (perantara) doa, bukan menyembah kuburan"], "ans": "D"}, {"q": "Konsep Tawazun (keseimbangan) dalam pemikiran Aswaja tidak hanya diterapkan dalam hubungan antara akal dan wahyu, tetapi juga dalam kehidupan sosial-kemasyarakatan. Contoh penerapan prinsip Tawazun dalam kebijakan sosial-keagamaan adalah ....", "opts": ["A. Menerima seluruh budaya asing tanpa menyaringnya dengan nilai-nilai moral agama", "B. Mengutamakan pembangunan tempat ibadah sambil mengabaikan sarana pendidikan dan kesehatan masyarakat", "C. Menolak keterlibatan warga dalam kegiatan sosial apabila tidak dipimpin oleh satu golongan saja", "D. Menyeimbangkan antara kepentingan ukhuwah Islamiyah (persaudaraan sesama muslim) dengan ukhuwah wathaniyah (persaudaraan sebangsa) dan ukhuwah insaniyah (persaudaraan sesama manusia)"], "ans": "D"}, {"q": "Keterkaitan antara 'Resolusi Jihad' 22 Oktober 1945 yang dicetuskan oleh KH. Hasyim Asy'ari dengan peristiwa heroik 10 November 1945 di Surabaya adalah ....", "opts": ["A. Resolusi Jihad memerintahkan pengungsian seluruh ulama dari Surabaya ke Yogyakarta pada 10 November", "B. Resolusi Jihad merupakan perjanjian damai antara pemerintah Indonesia dan pimpinan pasukan Inggris", "C. Resolusi Jihad berisi perintah gencatan senjata selama satu bulan penuh menjelang tanggal 10 November", "D. Resolusi Jihad membakar semangat perlawanan semesta rakyat dan santri di Jawa Timur sehingga memicu pertempuran besar 10 November melawan tentara Sekutu/NICA"], "ans": "D"}, {"q": "Dalam lintasan biografi KH. Hasyim Asy'ari, beliau pernah berguru kepada sejumlah ulama besar Nusantara di Makkah. Guru beliau asal Bangkalan, Madura, yang memberikan isyarat spiritual berupa tongkat dan tasbih sebagai restu berdirinya Nahdlatul Ulama adalah ....", "opts": ["A. Syekh Mahfudz At-Tarmasi", "B. Syekh Ahmad Khatib Al-Minangkabawi", "C. Syaikhona KH. Kholil Bangkalan", "D. Syekh Nawawi Al-Bantani"], "ans": "C"}, {"q": "Dalam konsep ke-NU-an dan kepemimpinan organisasi, dikenal istilah 'Khittah NU'. Secara substansial, Khittah NU merupakan ....", "opts": ["A. Daftar nama seluruh pengurus besar Nahdlatul Ulama sejak tahun 1926 hingga sekarang", "B. Landasan berpikir, bersikap, dan bertindak warga NU yang harus dicerminkan dalam tingkah laku perseorangan maupun organisasi serta dalam setiap proses pengambilan keputusan", "C. Perjanjian kerja sama ekonomi antara koperasi pesantren dengan perusahaan swasta", "D. Aturan teknis mengenai tata cara pemilihan ketua kelas di madrasah-madrasah Ma'arif"], "ans": "B"}, {"q": "Sebuah Pengurus Ranting NU (PRNU) di suatu desa menghadapi tantangan rendahnya minat remaja terhadap kegiatan keagamaan tradisional karena maraknya penggunaan gawai. Langkah kepemimpinan organisasi yang paling strategis dan sesuai dengan prinsip Aswaja An-Nahdliyah adalah ....", "opts": ["A. Melarang seluruh remaja di desa tersebut menggunakan gawai dan menutup akses internet", "B. Mengganti seluruh tradisi tahlilan dan shalawatan di desa dengan konser musik modern", "C. Membubarkan kepengurusan IPNU-IPPNU karena dianggap tidak mampu menarik minat remaja", "D. Bersinergi dengan pimpinan IPNU-IPPNU ranting untuk mengemas kegiatan amaliyah dan kajian Aswaja melalui media kreatif digital serta ruang diskusi minat bakat remaja"], "ans": "D"}, {"q": "KH. Abdul Wahab Hasbullah dikenal sebagai konseptor sekaligus motor penggerak berdirinya NU. Salah satu karya monumental beliau yang kerap dinyanyikan dalam berbagai forum ke-NU-an dan mengandung semangat cinta tanah air bagian dari iman adalah ....", "opts": ["A. Syair Ya Lal Wathan", "B. Kitab Qanun Asasi", "C. Shalawat Nahdliyah", "D. Kitab Risalah Ahlussunnah wal Jamaah"], "ans": "A"}, {"q": "Sebelum Nahdlatul Ulama resmi berdiri pada 31 Januari 1926, para ulama pesantren di Surabaya telah merintis beberapa organisasi embrio sebagai wahana pergerakan. Organisasi yang bergerak di bidang pendidikan madrasah dan pembinaan kader muda pada tahun 1916 adalah ....", "opts": ["A. Taswirul Afkar", "B. Nahdlatut Tujjar", "C. Syubbanul Wathan", "D. Nahdlatul Wathan"], "ans": "D"}, {"q": "Perhatikan nama-nama imam mazhab berikut:\n1) Imam Abu Hanifah\n2) Imam Malik bin Anas\n3) Imam Muhammad bin Idris Asy-Syafi'i\n4) Imam Ahmad bin Hanbal\n\nUrutan kronologis masa hidup keempat imam mazhab tersebut dari yang paling awal hingga yang paling akhir adalah ....", "opts": ["A. 3 - 1 - 2 - 4", "B. 2 - 1 - 3 - 4", "C. 1 - 3 - 2 - 4", "D. 1 - 2 - 3 - 4"], "ans": "D"}, {"q": "Pemikiran tasawuf yang dianut oleh Ahlussunnah wal Jamaah An-Nahdliyah mengikuti corak tasawuf akhlaqi/sunni yang dirintis oleh Imam Junaid Al-Baghdadi dan Imam Al-Ghazali. Karakteristik utama tasawuf ini dibandingkan aliran tasawuf falsafi yang ekstrem adalah ....", "opts": ["A. Menekankan penyucian jiwa (tazkiyatun nafs) dan akhlak mulia yang tetap tunduk sepenuhnya pada aturan syariat (fikih)", "B. Menganggap bahwa orang yang sudah mencapai derajat makrifat tidak lagi wajib melaksanakan shalat lima waktu", "C. Mengutamakan pengalaman batin pribadi di atas ketentuan Al-Qur'an dan Hadis", "D. Menolak segala bentuk kehidupan duniawi dengan mengasingkan diri total dari masyarakat"], "ans": "A"}, {"q": "Dalam struktur kepengurusan Nahdlatul Ulama di semua tingkatan (mulai PBNU hingga Pengurus Ranting), terdapat unsur 'Mustasyar'. Fungsi utama Mustasyar dalam struktur organisasi NU adalah ....", "opts": ["A. Dewan penasihat yang memberikan arahan, pertimbangan, dan nasihat kepada pengurus", "B. Pimpinan tertinggi yang berhak membatalkan keputusan muktamar", "C. Pelaksana harian seluruh program kerja dan administrasi keuangan", "D. Badan otonom yang mengurusi kaderisasi pelajar dan mahasiswa"], "ans": "A"}, {"q": "Dalam memahami tradisi dan amaliyah warga NU seperti peringatan haul, sedekah bumi, atau kenduri, para ulama NU berpegang pada kaidah fikih 'Al-'Adatu Muhakkamah'. Maksud dan batasan dari kaidah tersebut dalam tradisi NU adalah ....", "opts": ["A. Adat istiadat atau budaya lokal dapat dijadikan pertimbangan hukum dan media dakwah selama tidak bertentangan dengan prinsip dasar syariat Islam", "B. Budaya lokal harus diganti seluruhnya dengan budaya Arab agar keislaman seseorang sempurna", "C. Adat istiadat memiliki kedudukan lebih tinggi daripada ayat-ayat Al-Qur'an", "D. Seluruh tradisi nenek moyang wajib dilestarikan meskipun mengandung unsur kemusyrikan"], "ans": "A"}, {"q": "Dalam dinamika kepemimpinan organisasi di pesantren dan NU, dikenal prinsip 'Al-Ikhlas wal Barakah' serta penghormatan tinggi kepada sanad keilmuan. Mengapa sanad keilmuan dianggap sangat vital dalam kepemimpinan keagamaan di NU?", "opts": ["A. Untuk menjamin keaslian dan kesinambungan pemahaman ajaran Islam yang moderat dari guru ke guru hingga bersambung kepada Rasulullah SAW, sehingga terhindar dari pemahaman agama yang menyimpang", "B. Sebagai syarat administratif untuk mendapatkan bantuan dana pembangunan gedung sekolah", "C. Untuk membatasi hak belajar masyarakat umum yang tidak tinggal di asrama pesantren", "D. Agar setiap pengurus NU dapat membanggakan garis keturunannya di hadapan masyarakat"], "ans": "A"}, {"q": "Forum permusyawaratan tertinggi dalam organisasi Nahdlatul Ulama di tingkat nasional yang diselenggarakan setiap lima tahun sekali untuk menetapkan Anggaran Dasar/Anggaran Rumah Tangga, garis besar program, serta memilih Rais Aam dan Ketua Umum PBNU disebut ....", "opts": ["A. Konferensi Wilayah (Konferwil)", "B. Muktamar", "C. Konferensi Besar (Konbes)", "D. Musyawarah Nasional Alim Ulama (Munas)"], "ans": "B"}, {"q": "Peran KH. Abdul Wahid Hasyim dalam sejarah kebangsaan Indonesia menjelang kemerdekaan sangat krusial, terutama saat beliau menjadi anggota BPUPKI dan Panitia Sembilan. Kontribusi pemikiran beliau dalam perumusan dasar negara Indonesia adalah ....", "opts": ["A. Turut merumuskan Piagam Jakarta dan berjiwa besar menyepakati perubahan tujuh kata pada sila pertama demi menjaga keutuhan bangsa Indonesia yang majemuk", "B. Mengusulkan penghapusan seluruh nilai-nilai ketuhanan dari rancangan Undang-Undang Dasar", "C. Menolak keikutsertaan wakil-wakil dari Indonesia bagian timur dalam sidang PPKI", "D. Mengusulkan pemindahan pusat pemerintahan dari Jakarta ke Jombang"], "ans": "A"}, {"q": "Perhatikan tonggak-tonggak sejarah perkembangan NU berikut:\n1) Muktamar NU ke-19 di Palembang (1952)\n2) Muktamar NU ke-27 di Situbondo (1984)\n3) Muktamar NU ke-1 di Surabaya (1926)\n4) Muktamar NU ke-33 di Jombang (2015)\n\nPasangan peristiwa penting yang tepat terjadi pada Muktamar ke-27 di Situbondo tahun 1984 adalah ....", "opts": ["A. Pembentukan Laskar Hizbullah dan Sabilillah untuk melawan tentara Sekutu", "B. Pengesahan pertama kali lambang bola dunia yang dikelilingi tali tambang", "C. Penegasan kembali ke Khittah 1926 dan penerimaan Pancasila sebagai asas tunggal dalam kehidupan berbangsa dan bernegara", "D. Keputusan bergabungnya NU ke dalam partai politik Masyumi sebagai anggota istimewa"], "ans": "C"}, {"q": "Pada Pemilu tahun 1955, Nahdlatul Ulama tampil sebagai salah satu kekuatan politik besar di Indonesia dan berhasil menempati peringkat ke-3 perolehan suara nasional. Pada masa itu, status organisasi NU adalah ....", "opts": ["A. Gabungan seluruh organisasi Islam yang berpusat di Jakarta", "B. Lembaga non-struktural yang tidak memiliki perwakilan di parlemen", "C. Partai politik mandiri setelah memisahkan diri dari Masyumi tahun 1952", "D. Organisasi sayap kepemudaan di bawah pemerintah kolonial"], "ans": "C"}, {"q": "Amaliyah warga NU berupa pembacaan riwayat hidup, akhlak mulia, dan pujian kepada Nabi Muhammad SAW yang sering dilaksanakan pada bulan Rabiul Awal maupun malam Jumat disebut tradisi ....", "opts": ["A. Maulidan / Barzanji / Diba'an", "B. Ziarah Wali", "C. Tahlilan", "D. Istighotsah"], "ans": "A"}, {"q": "Bintang besar di bagian tengah atas pada lambang Nahdlatul Ulama diapit oleh empat bintang di sebelah kanan dan empat bintang di sebelah kiri. Keseluruhan sembilan bintang tersebut memiliki pemaknaan ganda dalam tradisi NU, yaitu ....", "opts": ["A. Bintang besar melambangkan Nabi Muhammad SAW, empat bintang di kanan melambangkan Khulafaur Rasyidin, empat bintang di kiri melambangkan empat imam mazhab, dan total sembilan bintang melambangkan Wali Songo", "B. Bintang besar melambangkan Al-Qur'an, sedangkan delapan bintang kecil melambangkan delapan pintu surga", "C. Sembilan bintang melambangkan sembilan provinsi pertama yang menjadi cabang Nahdlatul Ulama pada tahun 1926", "D. Bintang besar melambangkan KH. Hasyim Asy'ari, empat bintang di kanan melambangkan pendiri NU, dan empat bintang di kiri melambangkan badan otonom NU"], "ans": "A"}, {"q": "Pada masa pendudukan Jepang (1942-1945), seluruh organisasi pergerakan sempat dibekukan dan KH. Hasyim Asy'ari sempat dipenjara. Namun setelah dibebaskan, ulama NU menempuh strategi kooperatif-taktis dengan membentuk Laskar Hizbullah yang dipimpin oleh ....", "opts": ["A. KH. Wahid Hasyim", "B. KH. Zainul Arifin", "C. KH. Idham Chalid", "D. KH. Achmad Siddiq"], "ans": "B"}, {"q": "Dalam tradisi keilmuan fikih mazhab Syafi'i yang berkembang di pesantren-pesantren NU, terdapat pembagian tingkatan kitab fikih dari dasar hingga lanjutan. Kitab fikih dasar karya Syekh Salim bin Sumair Al-Hadhrami yang sangat populer dipelajari santri pemula adalah ....", "opts": ["A. Safinatun Najah", "B. Fathul Mu'in", "C. Ihya Ulumuddin", "D. Al-Umm"], "ans": "A"}, {"q": "Salah satu butir penting dalam kepribadian warga NU yang dirumuskan dalam Khittah NU adalah sikap 'mendahulukan kepentingan bersama daripada kepentingan pribadi' dan 'menjunjung tinggi keikhlasan dalam berkhidmat'. Dalam kultur organisasi NU, istilah 'berkhidmat' memiliki makna ....", "opts": ["A. Menyerahkan seluruh tanggung jawab organisasi kepada pengurus yang paling muda", "B. Mengabdi secara tulus tanpa pamrih untuk kemaslahatan umat dan mengharapkan keberkahan serta ridha Allah SWT, bukan mencari keuntungan materi atau jabatan", "C. Bekerja secara profesional dengan menuntut gaji tertinggi sesuai standar perusahaan", "D. Menjalankan tugas organisasi hanya apabila mendapat sorotan media massa"], "ans": "B"}, {"q": "Prinsip 'I'tidal' dalam Mabadi dan sikap kemasyarakatan Nahdlatul Ulama memiliki hubungan erat dengan prinsip Tawassuth. Perbedaan penekanan antara Tawassuth dan I'tidal terletak pada ....", "opts": ["A. Tawassuth berlaku hanya dalam ibadah mahdhah, sedangkan I'tidal berlaku dalam urusan politik", "B. Tawassuth menekankan sikap moderat/jalan tengah, sedangkan I'tidal menekankan ketegakan dalam bersikap adil dan proporsional", "C. Tawassuth berarti mengalah demi perdamaian, sedangkan I'tidal berarti menolak segala bentuk kompromi", "D. Tawassuth berkaitan dengan akidah, sedangkan I'tidal berkaitan dengan tata cara tasawuf"], "ans": "B"}, {"q": "Susunan hierarki struktur organisasi Nahdlatul Ulama dari tingkat pusat hingga tingkat paling bawah secara berurutan yang benar adalah ....", "opts": ["A. PBNU - PWNU - MWCNU - PCNU - PRNU - PARNU", "B. PBNU - PWNU - PCNU - MWCNU - PRNU - PARNU", "C. PBNU - PWNU - PCNU - PRNU - MWCNU - PARNU", "D. PBNU - PCNU - PWNU - MWCNU - PARNU - PRNU"], "ans": "B"}, {"q": "Dalam sejarah perkembangannya di Indonesia, Nahdlatul Ulama pernah berperan aktif dalam mempertahankan kemerdekaan melalui seruan Resolusi Jihad pada tanggal 22 Oktober 1945. Peristiwa bersejarah tersebut terjadi di kota ....", "opts": ["A. Semarang", "B. Yogyakarta", "C. Surabaya", "D. Bandung"], "ans": "C"}, {"q": "Perhatikan perbedaan metodologi istinbath hukum (penggalian hukum) di antara empat imam mazhab:\n1) Imam Abu Hanifah banyak menggunakan rasio (ra'yu), qiyas, dan istihsan karena kondisi Kufah yang jauh dari pusat hadis serta banyaknya persoalan perkotaan.\n2) Imam Malik bin Anas sangat mengutamakan 'Amal Ahlil Madinah' (tradisi penduduk Madinah) sebagai sumber hukum setelah Al-Qur'an dan Hadis.\n\nKesimpulan yang tepat dari fakta sejarah hukum Islam tersebut adalah ....", "opts": ["A. Perbedaan produk hukum fikih di antara empat imam mazhab dipengaruhi oleh perbedaan metodologi ushul fikih serta konteks geografis dan sosial masyarakat setempat", "B. Imam Abu Hanifah menolak hadis Nabi SAW, sedangkan Imam Malik menolak penggunaan akal dalam beragama", "C. Keempat imam mazhab saling mengkafirkan satu sama lain karena perbedaan metode pengambilan hukum", "D. Hanya mazhab yang berkembang di Kota Madinah yang sah diamalkan oleh umat Islam di luar Arab"], "ans": "A"}, {"q": "Di antara badan otonom Nahdlatul Ulama, terdapat segmentasi kaderisasi berdasarkan kelompok usia dan gender yang berkesinambungan. Urutan kaderisasi perempuan di lingkungan NU dari usia pelajar hingga dewasa yang tepat adalah ....", "opts": ["A. IPPNU (pelajar/mahasiswa) -> Fatayat NU (pemudi usia 20-45 tahun) -> Muslimat NU (ibu-ibu/dewasa di atas 45 tahun)", "B. IPPNU -> Muslimat NU -> Fatayat NU", "C. Muslimat NU -> Fatayat NU -> IPPNU", "D. Fatayat NU -> IPPNU -> Muslimat NU"], "ans": "A"}, {"q": "Dalam kajian dasar pemikiran Aswaja, Nahdlatul Ulama merumuskan pola keagamaan dalam tiga pilar utama: akidah, fikih, dan tasawuf. Tokoh-tokoh panutan Aswaja An-Nahdliyah secara berurutan pada ketiga pilar tersebut adalah ....", "opts": ["A. Akidah: Imam Abu Hasan Al-Asy'ari & Imam Abu Mansur Al-Maturidi; Fikih: Empat Imam Mazhab; Tasawuf: Imam Junaid Al-Baghdadi & Imam Al-Ghazali", "B. Akidah: Imam Al-Ghazali & Imam Nawawi; Fikih: Imam Al-Asy'ari & Imam Junaid; Tasawuf: Empat Imam Mazhab", "C. Akidah: Imam Ibnu Taimiyah & Imam Al-Maturidi; Fikih: Imam Hanafi & Imam Hanbali; Tasawuf: Imam Jalaluddin As-Suyuthi", "D. Akidah: Imam Syafi'i & Imam Maliki; Fikih: Imam Al-Ghazali & Imam Al-Asy'ari; Tasawuf: Imam Bukhari & Imam Muslim"], "ans": "A"}, {"q": "Pada masa awal pergerakan NU, KH. Hasyim Asy'ari dan KH. Abdul Wahab Hasbullah memiliki pembagian peran yang saling melengkapi sehingga organisasi berkembang pesat. Analisis yang paling tepat mengenai sinergi kedua tokoh pendiri tersebut adalah ....", "opts": ["A. KH. Hasyim Asy'ari berperan sebagai otoritas keilmuan, pemersatu spiritual, dan rujukan tertinggi ulama (Rais Akbar), sedangkan KH. Abdul Wahab Hasbullah berperan sebagai arsitek organisasi, diplomat, dan penggerak lapangan", "B. KH. Hasyim Asy'ari fokus pada urusan perdagangan internasional, sedangkan KH. Abdul Wahab Hasbullah fokus menulis kitab tafsir", "C. KH. Hasyim Asy'ari menjadi ketua partai politik di Jakarta, sedangkan KH. Abdul Wahab Hasbullah mengelola percetakan surat kabar", "D. KH. Hasyim Asy'ari memimpin pasukan bersenjata di Surabaya, sedangkan KH. Abdul Wahab Hasbullah menetap di Makkah"], "ans": "A"}, {"q": "Paham keagamaan Nahdlatul Ulama dalam bidang fikih menganut sistem bermazhab kepada salah satu dari empat imam mazhab. Alasan utama NU mewajibkan bermazhab bagi umat Islam awam adalah ....", "opts": ["A. Keempat imam mazhab hidup pada masa yang sama dengan Nabi Muhammad SAW", "B. Keempat imam mazhab telah menyusun satu kitab undang-undang negara yang seragam", "C. Keterbatasan kemampuan mayoritas umat untuk menggali hukum langsung dari Al-Qur'an dan Hadis secara mandiri (ijtihad mutlak)", "D. Adanya larangan dalam Al-Qur'an untuk mempelajari bahasa Arab secara mendalam"], "ans": "C"}, {"q": "Dalam pelaksanaan shalat Subuh, warga NU terbiasa membaca doa Qunut berdasarkan pendapat mazhab Syafi'i. Namun dalam sebuah musyawarah nasional, seorang imam shalat dari kalangan NU bermakmum kepada imam yang tidak membaca doa Qunut. Sikap yang paling sesuai dengan tuntunan fikih Aswaja An-Nahdliyah adalah ....", "opts": ["A. Menegur imam dengan suara keras di tengah shalat agar segera membaca doa Qunut", "B. Segera memisahkan diri (mufaraqah) dan mengulang shalat Subuh sendirian karena shalatnya dianggap batal", "C. Melakukan sujud sahwi sendirian setelah imam mengucapkan salam sebagai bentuk protes", "D. Tetap mengikuti imam hingga salam tanpa membatalkan shalat, karena doa Qunut Subuh berhukum sunnah ab'adh yang apabila tertinggal tidak membatalkan keabsahan shalat"], "ans": "D"}, {"q": "Dalam tradisi kepemimpinan organisasi Nahdlatul Ulama, dikenal istilah 'Ahlul Halli wal Aqdi' (AHWA) dalam mekanisme pemilihan Rais Aam atau Rais Syuriyah. Makna dari mekanisme AHWA adalah ....", "opts": ["A. Pemilihan umum secara langsung oleh seluruh warga NU menggunakan kartu suara", "B. Penunjukan langsung pemimpin organisasi oleh pemerintah pusat", "C. Pemilihan pemimpin tertinggi melalui musyawarah mufakat oleh sejumlah ulama sepuh yang terpilih dan memiliki integritas tinggi", "D. Sistem undian terbuka yang dilakukan di hadapan seluruh peserta muktamar"], "ans": "C"}, {"q": "Dalam proses pengesahan berdirinya Nahdlatul Ulama pada 31 Januari 1926, nama organisasi ini awalnya diusulkan oleh KH. Mas Alwi Abdul Aziz dengan nama 'Nuhudlul Ulama'. Namun kemudian disepakati menjadi 'Nahdlatul Ulama'. Analisis perbedaan makna kebahasaan dari perubahan nama tersebut adalah ....", "opts": ["A. 'Nuhudlul Ulama' merujuk pada ulama lokal Jawa, sedangkan 'Nahdlatul Ulama' merujuk pada ulama Timur Tengah", "B. 'Nuhudlul Ulama' merupakan istilah bahasa Turki, sedangkan 'Nahdlatul Ulama' berasal dari bahasa Melayu kuno", "C. 'Nuhudlul Ulama' bermakna para ulama yang baru bangun, sedangkan 'Nahdlatul Ulama' bermakna kebangkitan serentak para ulama dalam satu gerakan terorganisir", "D. 'Nuhudlul Ulama' berarti perpisahan ulama, sedangkan 'Nahdlatul Ulama' berarti persatuan pedagang"], "ans": "C"}, {"q": "Secara etimologis, istilah Ahlussunnah wal Jamaah terdiri dari tiga kata kunci: Ahl, As-Sunnah, dan Al-Jamaah. Makna kata 'Al-Jamaah' dalam terminologi akidah Aswaja merujuk pada ....", "opts": ["A. Organisasi kemasyarakatan yang memiliki anggota terbanyak di suatu negara", "B. Kumpulan para ahli filsafat Islam pada masa Dinasti Abbasiyah", "C. Kelompok eksklusif yang hanya beribadah di masjid-masjid tertentu", "D. Mayoritas umat Islam yang berpegang teguh pada ajaran para sahabat Nabi SAW dan salafus shalih"], "ans": "D"}, {"q": "Badan otonom Nahdlatul Ulama yang secara khusus bertugas membina dan mengoordinasikan para guru, ustadz, serta tenaga pendidik di lingkungan NU adalah ....", "opts": ["A. PERGUNU (Persatuan Guru Nahdlatul Ulama)", "B. ISNU (Ikatan Sarjana Nahdlatul Ulama)", "C. PMII (Pergerakan Mahasiswa Islam Indonesia)", "D. JATMAN (Jam'iyyah Ahlith Thariqah Al-Mu'tabarah An-Nahdliyah)"], "ans": "A"}, {"q": "Perbedaan mendasar antara 'Lembaga' dan 'Badan Otonom (Banom)' dalam perangkat organisasi Nahdlatul Ulama terletak pada ....", "opts": ["A. Lembaga hanya ada di tingkat pusat, sedangkan Banom hanya ada di tingkat desa", "B. Lembaga dipimpin oleh kalangan pelajar, sedangkan Banom dipimpin oleh para kiai sepuh", "C. Lembaga merupakan departemen pelaksana kebijakan NU di bidang tertentu, sedangkan Banom memiliki basis anggota perorangan dan mengatur rumah tangganya sendiri", "D. Lembaga tidak terikat dengan Anggaran Dasar NU, sedangkan Banom terikat penuh"], "ans": "C"}, {"q": "Dalam struktur kepengurusan NU di setiap tingkatan, terdapat posisi 'Katib' dan 'Sekretaris'. Perbedaan kedudukan dan fungsi dari kedua jabatan struktural tersebut adalah ....", "opts": ["A. Katib mengurusi keuangan organisasi, sedangkan Sekretaris mengurusi kegiatan dakwah di masjid", "B. Katib bertugas membantu Rais dalam urusan kesekretariatan jajaran Syuriyah, sedangkan Sekretaris bertugas membantu Ketua dalam administrasi jajaran Tanfidziyah", "C. Katib adalah pemimpin tertinggi di tingkat kecamatan, sedangkan Sekretaris adalah pimpinan di tingkat desa", "D. Katib dipilih oleh badan otonom, sedangkan Sekretaris ditunjuk langsung oleh lembaga pendidikan"], "ans": "B"}, {"q": "Lambang Nahdlatul Ulama yang diciptakan oleh KH. Ridwan Abdullah memiliki filosofi mendalam yang lahir melalui proses istikharah. Makna simbolis dari 'untaian tali tambang yang melingkari bola dunia dengan 99 ikatan' adalah ....", "opts": ["A. Ikatan ukhuwah yang kokoh berdasarkan QS. Ali Imran ayat 103 serta melambangkan 99 Asmaul Husna", "B. Batas wilayah kekuasaan kerajaan-kerajaan Islam di Nusantara pada abad ke-16", "C. Jumlah anggota delegasi Komite Hijaz yang berangkat menuju Makkah", "D. Jumlah seluruh pesantren yang berdiri di Pulau Jawa pada tahun 1926"], "ans": "A"}, {"q": "Badan otonom Nahdlatul Ulama yang menghimpun dan membina para pengamal tarekat yang sanad keilmuannya bersambung secara sah hingga Nabi Muhammad SAW disebut ....", "opts": ["A. PAGAR NUSA (Pencak Silat Nahdlatul Ulama)", "B. SARBUMUSI (Sarikat Buruh Muslimin Indonesia)", "C. JATMAN (Jam'iyyah Ahlith Thariqah Al-Mu'tabarah An-Nahdliyah)", "D. JQHNU (Jam'iyyatul Qurra wal Huffazh Nahdlatul Ulama)"], "ans": "C"}, {"q": "Perhatikan daftar perangkat organisasi NU berikut:\n1) Lembaga Pendidikan Ma'arif NU (LP Ma'arif NU)\n2) Lembaga Amil Zakat, Infak, dan Sedekah NU (LAZISNU)\n3) Gerakan Pemuda Ansor (GP Ansor)\n4) Lembaga Bahtsul Masail (LBM)\n5) Fatayat NU\n\nKelompok yang termasuk ke dalam kategori 'Lembaga' NU ditunjukkan oleh nomor ....", "opts": ["A. 1, 2, dan 4", "B. 3, 4, dan 5", "C. 2, 3, dan 4", "D. 1, 3, dan 5"], "ans": "A"}, {"q": "Tradisi 'Bahtsul Masail' di lingkungan Nahdlatul Ulama merupakan forum musyawarah para ulama dan santri untuk memutuskan hukum atas persoalan-persoalan aktual (waqi'iyah). Dasar rujukan utama yang digunakan dalam forum Bahtsul Masail adalah ....", "opts": ["A. Peraturan daerah yang berlaku di masing-masing provinsi", "B. Kutubul Mu'tabarah (kitab-kitab standar dalam empat mazhab)", "C. Keputusan rapat pengurus partai politik tertentu", "D. Pendapat pribadi ketua panitia pelaksana kegiatan"], "ans": "B"}, {"q": "Selain Mustasyar, Syuriyah, dan Tanfidziyah, di dalam struktur kepengurusan NU (mulai tingkat PBNU hingga PCNU) juga terdapat unsur 'A'wan'. Kedudukan A'wan dalam struktur organisasi NU adalah ....", "opts": ["A. Pengurus harian yang bertugas mengaudit laporan keuangan badan otonom", "B. Perwakilan khusus pelajar dan mahasiswa dalam rapat pleno Tanfidziyah", "C. Dewan kehormatan yang berwenang memberhentikan Rais Aam secara sepihak", "D. Anggota pleno di jajaran Syuriyah yang terdiri dari para ulama dan cendekiawan untuk membantu pelaksanaan tugas-tugas Syuriyah"], "ans": "D"}, {"q": "Dalam naskah Qanun Asasi yang ditulis oleh KH. Hasyim Asy'ari, beliau mengutip ayat Al-Qur'an dan hadis yang memperingatkan bahaya perpecahan (tafarruq) dan sikap fanatisme golongan yang sempit. Pesan utama Qanun Asasi tersebut bagi warga NU adalah ....", "opts": ["A. Menjadikan organisasi sebagai sarana ta'awun (tolong-menolong) dalam kebaikan dan takwa, serta menjaga persatuan umat di atas kepentingan pribadi maupun kelompok", "B. Menutup pintu dialog dengan kelompok umat Islam yang berbeda pandangan fikih", "C. Mewajibkan seluruh anggota NU untuk meninggalkan aktivitas ekonomi dan fokus berdzikir di masjid", "D. Menetapkan bahwa kebenaran mutlak hanya dimiliki oleh pengurus di tingkat pusat"], "ans": "A"}, {"q": "Perhatikan kutipan peristiwa berikut:\nPada tahun 1924, Syarif Husein di Hijaz digulingkan oleh Abdul Aziz bin Abdurrahman Al-Saud yang berpaham Wahabi. Kebijakan keagamaan penguasa baru tersebut memicu kekhawatiran ulama Nusantara karena berencana menyelenggarakan Muktamar Khilafah di Makkah dan melarang praktik bermazhab. Langkah diplomatis paling strategis yang diambil ulama pesantren pada Januari 1926 sebelum mengirim utusan ke Hijaz adalah ....", "opts": ["A. Meminta bantuan militer kepada pemerintah kolonial Belanda untuk menyerang Hijaz", "B. Mengalihkan seluruh pelaksanaan ibadah haji umat Islam Indonesia ke Masjid Demak", "C. Membentuk jam'iyah resmi bernama Nahdlatul Ulama agar utusan Komite Hijaz memiliki legitimasi kelembagaan yang kuat di hadapan Raja Ibnu Saud", "D. Membubarkan seluruh organisasi pergerakan Islam di Hindia Belanda agar fokus pada ibadah"], "ans": "C"}, {"q": "Jika terjadi perbedaan pandangan antara jajaran Syuriyah dan jajaran Tanfidziyah dalam pengambilan keputusan strategis organisasi di tingkat cabang atau wilayah, maka mekanisme penyelesaian menurut aturan organisasi NU adalah ....", "opts": ["A. Kedua jajaran harus membubarkan kepengurusan dan menyerahkannya kepada pemerintah daerah", "B. Keputusan jajaran Tanfidziyah otomatis membatalkan seluruh keputusan Syuriyah", "C. Keputusan diambil melalui pemungutan suara oleh seluruh badan otonom di tingkat ranting", "D. Keputusan jajaran Syuriyah bersifat mengikat dan lebih tinggi kedudukannya karena Syuriyah adalah pimpinan tertinggi pemegang kendali kebijakan organisasi"], "ans": "D"}, {"q": "Perhatikan latar belakang historis berdirinya Nahdlatul Ulama berikut:\n1) Munculnya gerakan pembaharuan di Timur Tengah yang hendak menghapus tradisi bermazhab\n2) Rencana Raja Ibnu Saud membongkar makam Nabi Muhammad SAW dan melarang ziarah kubur\n3) Keinginan para ulama pesantren untuk mendirikan partai politik tandingan Sarekat Islam\n4) Kebutuhan mewadahi jaringan pesantren dalam satu jam'iyah untuk mempertahankan paham Ahlussunnah wal Jamaah\n\nPernyataan yang merupakan faktor pendorong berdirinya Nahdlatul Ulama pada tahun 1926 ditunjukkan oleh nomor ....", "opts": ["A. 2, 3, dan 4", "B. 1, 2, dan 4", "C. 1, 3, dan 4", "D. 1, 2, dan 3"], "ans": "B"}, {"q": "Dalam merumuskan ajaran Islam, Ahlussunnah wal Jamaah An-Nahdliyah menyeimbangkan antara dalil naqli dan dalil aqli. Yang dimaksud dengan dalil naqli adalah ....", "opts": ["A. Dalil yang didasarkan pada adat istiadat masyarakat setempat", "B. Dalil yang diambil dari kesepakatan para pemimpin pemerintahan", "C. Dalil yang dihasilkan melalui penalaran logika dan akal sehat manusia", "D. Dalil yang bersumber langsung dari teks Al-Qur'an dan Hadis Nabi SAW"], "ans": "D"}, {"q": "Kaidah ushul fikih yang sangat masyhur di kalangan ulama Nahdlatul Ulama adalah 'Al-Muhafazhatu 'alal qadimis shalih wal akhdzu bil jadidil ashlah'. Implementasi paling tepat dari kaidah ini dalam dunia pendidikan madrasah NU saat ini adalah ....", "opts": ["A. Menolak penggunaan komputer dan internet di pesantren karena dianggap tidak ada pada masa ulama salaf", "B. Menghapus seluruh pelajaran kitab kuning dan menggantinya sepenuhnya dengan pelajaran teknologi digital", "C. Hanya mengajarkan sejarah masa lalu tanpa membekali siswa keterampilan abad ke-21", "D. Mempertahankan tradisi kajian kitab kuning (turats) sekaligus mengadopsi kurikulum sains, teknologi informasi, dan bahasa asing yang relevan dengan perkembangan zaman"], "ans": "D"}, {"q": "Seorang siswa MTs menghadapi perbedaan pendapat di lingkungannya mengenai jumlah rakaat shalat Tarawih (8 rakaat dan 20 rakaat). Ia tetap menghormati tetangganya yang berbeda praktik ibadah dan tidak mencela satu sama lain. Sikap siswa tersebut mencerminkan nilai dasar Aswaja yaitu ....", "opts": ["A. Tawassuth", "B. Tasamuh", "C. I'tidal", "D. Tawazun"], "ans": "B"}];
+
+let totalSeconds = 90 * 60;
+let timerInterval, startTime, isSubmitted = false, fullMessage = "";
+
+function startQuiz() {
+  const nama = document.getElementById("nama").value.trim();
+  const sekolah = document.getElementById("sekolah").value.trim();
+  if (!nama || !sekolah) { alert("Harap isi Nama Lengkap dan Kelas/Asal Sekolah!"); return; }
+  document.getElementById("login-section").style.display = "none";
+  document.getElementById("quiz-section").style.display = "block";
+  document.getElementById("timer").style.display = "block";
+  document.getElementById("peserta-info").innerText = `${nama} (${sekolah})`;
+  renderQuestions();
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function renderQuestions() {
+  const container = document.getElementById("questions-container");
+  let html = "";
+  questions.forEach((item, idx) => {
+    html += `<div class="q-card"><div class="q-num">Soal Nomor ${idx + 1}</div><div class="q-text">${item.q}</div>`;
+    item.opts.forEach(opt => {
+      html += `<label class="option"><input type="radio" name="q${idx}" value="${opt.charAt(0)}" onchange="updateCount()"><span>${opt}</span></label>`;
+    });
+    html += `<button type="button" class="clear-btn" onclick="clearAnswer(${idx})">Kosongkan Jawaban</button></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function clearAnswer(idx) {
+  document.getElementsByName("q" + idx).forEach(r => r.checked = false);
+  updateCount();
+}
+
+function updateCount() {
+  let answered = 0;
+  for (let i = 0; i < questions.length; i++) {
+    if (document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+  }
+  document.getElementById("answered-count").innerText = `Terjawab: ${answered} / ${questions.length}`;
+}
+
+function updateTimer() {
+  totalSeconds--;
+  if (totalSeconds <= 0) { clearInterval(timerInterval); submitQuiz(true); return; }
+  const m = Math.floor(totalSeconds / 60), s = totalSeconds % 60;
+  document.getElementById("timer").innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function confirmSubmit() {
+  if (confirm("Yakin mengakhiri ujian? Jawaban tidak bisa diubah lagi.")) submitQuiz(false);
+}
+
+function submitQuiz(isAuto) {
+  if (isSubmitted) return;
+  isSubmitted = true;
+  clearInterval(timerInterval);
+
+  let benar = 0, salah = 0, kosong = 0, detailArr = [];
+  questions.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    if (!sel) { kosong++; detailArr.push(`${idx+1}:-(K:${item.ans})`); }
+    else if (sel.value === item.ans) { benar++; detailArr.push(`${idx+1}:${sel.value}(B)`); }
+    else { salah++; detailArr.push(`${idx+1}:${sel.value}(S|K:${item.ans})`); }
+  });
+
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const data = {
+    m: MAPEL,
+    n: document.getElementById("nama").value.trim(),
+    s: document.getElementById("sekolah").value.trim(),
+    p: (benar * 4) + (salah * -1),
+    b: benar, k: kosong, sl: salah,
+    d: `${Math.floor(elapsed/60)}m ${elapsed%60}d`,
+    j: detailArr.join(" ")
+  };
+
+  const kodeRahasia = "OLM2026#" + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  fullMessage = `Halo Bapak/Ibu Guru, saya telah menyelesaikan Olimpiade ${MAPEL}.
+
+Kode Laporan:
+${kodeRahasia}`;
+
+  document.getElementById("quiz-section").style.display = "none";
+  document.getElementById("timer").style.display = "none";
+  document.getElementById("finish-section").style.display = "block";
+  document.getElementById("code-box").innerText = fullMessage;
+  if (isAuto) document.getElementById("finish-title").innerText = "Waktu Habis!";
+}
+
+function kirimWA() {
+  const encoded = encodeURIComponent(fullMessage);
+  window.location.href = `whatsapp://send?phone=${WA_GURU}&text=${encoded}`;
+  setTimeout(() => {
+    window.open(`https://api.whatsapp.com/send?phone=${WA_GURU}&text=${encoded}`, "_blank");
+  }, 600);
+}
+
+function salinKode() {
+  navigator.clipboard.writeText(fullMessage).then(() => {
+    document.getElementById("btn-copy").innerText = "✔ Berhasil Disalin! Tempel di WA Guru";
+  }).catch(() => {
+    alert("Silakan tahan dan salin teks di dalam kotak di bawah ini secara manual.");
+  });
+}
+</script>
+</body>
+</html>
